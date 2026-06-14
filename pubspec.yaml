@@ -1,0 +1,58 @@
+name: aegis
+description: "Aegis — Beyond the Visible. Stealth-first emergency survivability ecosystem."
+publish_to: "none"
+version: 1.0.0+1
+
+environment:
+  sdk: ">=3.2.0 <4.0.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  # --- Firebase (Internet transmission layer) ---
+  firebase_core: ^2.24.2
+  cloud_firestore: ^4.13.6
+  firebase_storage: ^11.6.0
+
+  # --- Covert voice activation ---
+  speech_to_text: ^7.0.0
+
+  # --- Location / traceability ---
+  geolocator: ^10.1.0
+
+  # --- SMS fallback layer (direct send on Android) ---
+  another_telephony: ^0.2.0
+
+  # --- Evidence capture ---
+  record: ^6.0.0
+  path_provider: ^2.1.1
+
+  # --- Connectivity + survival mode ---
+  connectivity_plus: ^5.0.2
+  battery_plus: ^5.0.2
+
+  # --- Storage (secret phrase, DTN queue) ---
+  shared_preferences: ^2.2.2
+
+  # --- Permissions ---
+  permission_handler: ^11.1.0
+  cupertino_icons: ^1.0.6
+
+dev_dependencies:
+  flutter_lints: ^3.0.0
+  flutter_launcher_icons: ^0.14.1
+
+# App launcher icon generated from the Aegis logo.
+flutter_launcher_icons:
+  android: true
+  ios: false
+  image_path: "assets/images/aegis_logo.png"
+  adaptive_icon_background: "#000000"
+  adaptive_icon_foreground: "assets/images/aegis_logo.png"
+  min_sdk_android: 24
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/images/

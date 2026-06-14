@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "302533462207",
+    "project_id": "aegis-demo-adb22",
+    "storage_bucket": "aegis-demo-adb22.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:302533462207:android:949ef7178b09d145859e0a",
+        "android_client_info": {
+          "package_name": "com.aegis.aegis"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCgPvM203zr-NcCUOyb89zN8QbqcSml9Ag"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

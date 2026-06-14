@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Aegis Responder Dashboard</title>
+  <style>
+    :root { color-scheme: dark; }
+    body { margin: 0; font-family: -apple-system, Segoe UI, Roboto, sans-serif;
+           background: #0b0f14; color: #e6edf3; }
+    header { padding: 18px 24px; background: linear-gradient(90deg,#7f1d1d,#0b0f14);
+             border-bottom: 1px solid #222; }
+    header h1 { margin: 0; font-size: 20px; }
+    header p { margin: 4px 0 0; color: #9fb0c0; font-size: 13px; }
+    #status { padding: 8px 24px; font-size: 12px; color: #9fb0c0; }
+    .grid { padding: 16px 24px; display: grid; gap: 16px;
+            grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); }
+    .card { background: #121922; border: 1px solid #1f2a36; border-radius: 12px;
+            padding: 16px; }
+    .crit { border-color: #ef4444; box-shadow: 0 0 0 1px #ef444455; }
+    .badge { display:inline-block; padding:2px 10px; border-radius:10px;
+             font-size:12px; font-weight:700; }
+    .CRITICAL{background:#ef4444}.HIGH{background:#f97316}
+    .ELEVATED{background:#eab308;color:#000}.LOW{background:#22c55e;color:#000}
+    .row { display:flex; justify-content:space-between; margin:6px 0; font-size:13px;}
+    .k { color:#9fb0c0; }
+    a { color:#60a5fa; }
+    .empty { padding: 40px 24px; color:#64748b; }
+    .trail { font-size:11px; color:#7d8da0; max-height:120px; overflow:auto;
+             margin-top:8px; border-top:1px solid #1f2a36; padding-top:8px;}
+  </style>
+</head>
+<body>
+  <header>
+    <h1>🛡 Aegis — Responder Dashboard</h1>
+    <p>Live emergency sessions (Firebase Firestore). Beyond the Visible.</p>
+  </header>
+  <div id="status">Connecting…</div>
+  <div id="sessions" class="grid"></div>
+  <div id="empty" class="empty" style="display:none">No active emergency sessions.</div>
+
+  <script type="module">
+    // 1) Paste your Firebase web config below (Project settings → Your apps → Web).
+    const firebaseConfig = {
+      apiKey: "AIzaSyDzQGtXdVnidMcc5JFaeSYsFYgdyrjnNhE",
+      authDomain: "aegis-demo-adb22.firebaseapp.com",
+      projectId: "aegis-demo-adb22",
+      storageBucket: "aegis-demo-adb22.firebasestorage.app",
+      messagingSenderId: "302533462207",
+      appId: "1:302533462207:web:1ef230c764870e91859e0a",
+    };
+
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+    import { getFirestore, collection, onSnapshot, query, orderBy }
+      from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+    const statusEl = document.getElementById("status");
+    const wrap = document.getElementById("sessions");
+    const empty = document.getElementById("empty");
+
+    let db;
+    try {
+      const app = initializeApp(firebaseConfig);
+      db = getFirestore(app);
+      statusEl.textContent = "Connected. Watching sos_sessions…";
+    } catch (e) {
+      statusEl.textContent = "Config error: " + e.message;
+    }
+
+    function fmt(v){ return v===undefined||v===null||v===""?"—":v; }
+
+    if (db) {
+      onSnapshot(collection(db, "sos_sessions"), (snap) => {
+        empty.style.display = snap.empty ? "block" : "none";
+        wrap.innerHTML = "";
+        snap.forEach(doc => {
+          const d = doc.data();
+          const lvl = d.threatLevel || "LOW";
+          const loc = (d.latitude!=null && d.longitude!=null)
+            ? `<a target="_blank" href="https://maps.google.com/?q=${d.latitude},${d.longitude}">${d.latitude.toFixed?d.latitude.toFixed(5):d.latitude}, ${d.longitude.toFixed?d.longitude.toFixed(5):d.longitude}</a>`
+            : "unavailable";
+          const card = document.createElement("div");
+          card.className = "card" + (lvl==="CRITICAL"?" crit":"");
+          card.innerHTML = `
+            <div class="row"><b>${fmt(d.userName)}</b>
+              <span class="badge ${lvl}">${lvl} ${Math.round((d.threatScore||0)*100)}%</span></div>
+            <div class="row"><span class="k">Session</span><span>${doc.id}</span></div>
+            <div class="row"><span class="k">Location</span><span>${loc}</span></div>
+            <div class="row"><span class="k">Battery</span><span>${fmt(d.batteryLevel)}%</span></div>
+            <div class="row"><span class="k">Trigger</span><span>${fmt(d.trigger)}</span></div>
+            <div class="row"><span class="k">Updated</span><span>${fmt(d.timestamp)}</span></div>
+            <div class="trail" id="trail-${doc.id}">loading trail…</div>`;
+          wrap.appendChild(card);
+
+          // Live movement trail for traceability.
+          const tq = query(collection(db, "sos_sessions", doc.id, "trail"), orderBy("sequence","desc"));
+          onSnapshot(tq, (tsnap) => {
+            const el = document.getElementById("trail-"+doc.id);
+            if (!el) return;
+            el.innerHTML = "<b>Trail (" + tsnap.size + " points)</b><br>" +
+              tsnap.docs.slice(0,8).map(t=>{const x=t.data();
+                return `#${x.sequence} ${x.latitude??'?'},${x.longitude??'?'} @ ${(x.timestamp||'').slice(11,19)}`;
+              }).join("<br>");
+          });
+        });
+      }, (err) => { statusEl.textContent = "Listen error: " + err.message; });
+    }
+  </script>
+</body>
+</html>
